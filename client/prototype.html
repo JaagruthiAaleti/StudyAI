@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A small interactive StudyAI task-list prototype."
+    />
+    <title>StudyAI | Task prototype</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        color: #172033;
+        background: #f4f6fb;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        padding: 48px 20px;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      .app {
+        width: min(100%, 760px);
+        margin: 0 auto;
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: #5263c5;
+        font-size: 0.78rem;
+        font-weight: 750;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 5vw, 2.8rem);
+        letter-spacing: -0.045em;
+      }
+
+      .intro {
+        margin: 10px 0 28px;
+        color: #64708a;
+      }
+
+      .panel {
+        overflow: hidden;
+        border: 1px solid #e4e8f1;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 18px 48px rgb(34 48 89 / 8%);
+      }
+
+      .form-panel {
+        padding: 22px;
+      }
+
+      .form-panel h2,
+      .list-heading h2 {
+        margin: 0;
+        font-size: 1.05rem;
+      }
+
+      .task-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(150px, 0.5fr) auto;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      input,
+      select {
+        min-width: 0;
+        height: 44px;
+        padding: 0 12px;
+        border: 1px solid #dce1ec;
+        border-radius: 10px;
+        outline: none;
+        background: white;
+        color: inherit;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: #6877df;
+        box-shadow: 0 0 0 3px rgb(104 119 223 / 16%);
+      }
+
+      .primary-button {
+        min-height: 44px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 10px;
+        background: #5263c5;
+        color: white;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .primary-button:hover {
+        background: #4353b0;
+      }
+
+      .error-message {
+        margin: 14px 0 0;
+        color: #b42332;
+        font-size: 0.9rem;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+      }
+
+      .list-panel {
+        margin-top: 18px;
+        padding: 22px;
+      }
+
+      .list-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      .list-heading p {
+        margin: 5px 0 0;
+        color: #77819a;
+        font-size: 0.9rem;
+      }
+
+      .search {
+        width: min(100%, 250px);
+        height: 40px;
+      }
+
+      .task-list {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .task-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px;
+        border: 1px solid #edf0f6;
+        border-radius: 12px;
+        background: #fff;
+      }
+
+      .task-copy {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .task-title {
+        overflow-wrap: anywhere;
+        font-weight: 650;
+      }
+
+      .task-row.is-complete .task-title {
+        color: #8992a6;
+        text-decoration: line-through;
+      }
+
+      .task-subject {
+        margin-top: 4px;
+        color: #78839a;
+        font-size: 0.82rem;
+      }
+
+      .task-actions {
+        display: flex;
+        flex-shrink: 0;
+        gap: 8px;
+      }
+
+      .task-action {
+        min-height: 36px;
+        padding: 0 11px;
+        border: 1px solid #dfe4ef;
+        border-radius: 9px;
+        background: white;
+        color: #35415c;
+        cursor: pointer;
+        font-size: 0.84rem;
+        font-weight: 650;
+      }
+
+      .task-action:hover {
+        background: #f4f6fb;
+      }
+
+      .task-action.delete {
+        border-color: #f0d7dc;
+        color: #a82f42;
+      }
+
+      .empty-state {
+        padding: 30px 12px;
+        color: #78839a;
+        text-align: center;
+      }
+
+      .task-list[aria-busy="true"] .empty-state {
+        animation: pulse 1s ease-in-out infinite alternate;
+      }
+
+      @keyframes pulse {
+        to {
+          opacity: 0.45;
+        }
+      }
+
+      @media (max-width: 620px) {
+        body {
+          padding: 28px 14px;
+        }
+
+        .task-form {
+          grid-template-columns: 1fr;
+        }
+
+        .list-heading {
+          flex-direction: column;
+        }
+
+        .search {
+          width: 100%;
+        }
+
+        .task-row {
+          align-items: flex-start;
+          flex-wrap: wrap;
+        }
+
+        .task-actions {
+          width: 100%;
+          padding-left: 34px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header>
+        <p class="eyebrow">StudyAI · Student workspace</p>
+        <h1>Your study tasks</h1>
+        <p class="intro">A little structure makes the next step easier.</p>
+      </header>
+
+      <section class="panel form-panel" aria-labelledby="add-heading">
+        <h2 id="add-heading">Add a task</h2>
+        <form class="task-form" id="task-form">
+          <label class="sr-only" for="task-title">Task name</label>
+          <input
+            id="task-title"
+            name="title"
+            type="text"
+            maxlength="120"
+            placeholder="What do you need to work on?"
+            required
+          />
+          <label class="sr-only" for="task-subject">Subject</label>
+          <select id="task-subject" name="subject">
+            <option value="">Choose a subject</option>
+            <option>Mathematics</option>
+            <option>Science</option>
+            <option>JavaScript</option>
+            <option>History</option>
+            <option>Other</option>
+          </select>
+          <button class="primary-button" type="submit">Add task</button>
+        </form>
+        <p class="error-message" id="error-message" role="alert" hidden></p>
+      </section>
+
+      <section class="panel list-panel" aria-labelledby="list-heading">
+        <div class="list-heading">
+          <div>
+            <h2 id="list-heading">My tasks</h2>
+            <p id="task-count" aria-live="polite">Loading your tasks…</p>
+          </div>
+          <label class="sr-only" for="task-search">Search tasks</label>
+          <input
+            class="search"
+            id="task-search"
+            type="search"
+            placeholder="Search tasks"
+            autocomplete="off"
+          />
+        </div>
+        <ul class="task-list" id="task-list" aria-live="polite" aria-busy="true">
+          <li class="empty-state">Loading your tasks…</li>
+        </ul>
+      </section>
+    </main>
+
+    <script>
+      const initialTasks = [
+        {
+          id: "task-001",
+          title: "Review JavaScript promises",
+          subject: "JavaScript",
+          completed: false,
+        },
+        {
+          id: "task-002",
+          title: "Practice linear equations",
+          subject: "Mathematics",
+          completed: true,
+        },
+        {
+          id: "task-003",
+          title: "Read about ecosystems",
+          subject: "Science",
+          completed: false,
+        },
+      ];
+
+      const form = document.querySelector("#task-form");
+      const titleInput = document.querySelector("#task-title");
+      const subjectInput = document.querySelector("#task-subject");
+      const searchInput = document.querySelector("#task-search");
+      const taskList = document.querySelector("#task-list");
+      const taskCount = document.querySelector("#task-count");
+      const errorMessage = document.querySelector("#error-message");
+
+      let tasks = [];
+      let nextTaskNumber = initialTasks.length + 1;
+
+      function showError(message) {
+        errorMessage.textContent = message;
+        errorMessage.hidden = false;
+      }
+
+      function clearError() {
+        errorMessage.textContent = "";
+        errorMessage.hidden = true;
+      }
+
+      function renderTasks() {
+        const query = searchInput.value.trim().toLocaleLowerCase();
+        const visibleTasks = tasks.filter((task) =>
+          `${task.title} ${task.subject}`.toLocaleLowerCase().includes(query),
+        );
+
+        taskList.replaceChildren();
+        taskList.setAttribute("aria-busy", "false");
+
+        const completeCount = tasks.filter((task) => task.completed).length;
+        taskCount.textContent = `${tasks.length} ${
+          tasks.length === 1 ? "task" : "tasks"
+        } · ${completeCount} completed`;
+
+        if (visibleTasks.length === 0) {
+          const emptyState = document.createElement("li");
+          emptyState.className = "empty-state";
+          emptyState.textContent =
+            tasks.length === 0
+              ? "No tasks yet. Add one above to get started."
+              : "No tasks match your search.";
+          taskList.append(emptyState);
+          return;
+        }
+
+        for (const task of visibleTasks) {
+          const item = document.createElement("li");
+          item.className = `task-row${task.completed ? " is-complete" : ""}`;
+
+          const indicator = document.createElement("span");
+          indicator.setAttribute("aria-hidden", "true");
+          indicator.textContent = task.completed ? "✓" : "○";
+          indicator.style.color = task.completed ? "#5263c5" : "#8992a6";
+
+          const copy = document.createElement("div");
+          copy.className = "task-copy";
+
+          const title = document.createElement("div");
+          title.className = "task-title";
+          title.textContent = task.title;
+
+          const subject = document.createElement("div");
+          subject.className = "task-subject";
+          subject.textContent = task.subject || "General";
+          copy.append(title, subject);
+
+          const actions = document.createElement("div");
+          actions.className = "task-actions";
+
+          const toggleButton = document.createElement("button");
+          toggleButton.className = "task-action";
+          toggleButton.type = "button";
+          toggleButton.dataset.action = "toggle";
+          toggleButton.dataset.taskId = task.id;
+          toggleButton.setAttribute("aria-pressed", String(task.completed));
+          toggleButton.textContent = task.completed ? "Reopen" : "Complete";
+
+          const deleteButton = document.createElement("button");
+          deleteButton.className = "task-action delete";
+          deleteButton.type = "button";
+          deleteButton.dataset.action = "delete";
+          deleteButton.dataset.taskId = task.id;
+          deleteButton.textContent = "Delete";
+
+          actions.append(toggleButton, deleteButton);
+          item.append(indicator, copy, actions);
+          taskList.append(item);
+        }
+      }
+
+      function loadMockTasks() {
+        return new Promise((resolve) => {
+          window.setTimeout(
+            () => resolve(initialTasks.map((task) => ({ ...task }))),
+            250,
+          );
+        });
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        clearError();
+
+        try {
+          const title = titleInput.value.trim();
+          if (!title) {
+            throw new Error("Enter a task name before adding it.");
+          }
+
+          tasks.unshift({
+            id: `task-${String(nextTaskNumber++).padStart(3, "0")}`,
+            title,
+            subject: subjectInput.value,
+            completed: false,
+          });
+          form.reset();
+          renderTasks();
+          titleInput.focus();
+        } catch (error) {
+          showError(error.message);
+        }
+      });
+
+      taskList.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-action]");
+        if (!button || !taskList.contains(button)) {
+          return;
+        }
+
+        clearError();
+        try {
+          const taskIndex = tasks.findIndex(
+            (task) => task.id === button.dataset.taskId,
+          );
+          if (taskIndex === -1) {
+            throw new Error("That task is no longer available.");
+          }
+
+          if (button.dataset.action === "toggle") {
+            tasks[taskIndex].completed = !tasks[taskIndex].completed;
+          } else if (button.dataset.action === "delete") {
+            tasks.splice(taskIndex, 1);
+          }
+          renderTasks();
+        } catch (error) {
+          showError(error.message);
+        }
+      });
+
+      searchInput.addEventListener("input", renderTasks);
+
+      async function initialize() {
+        try {
+          tasks = await loadMockTasks();
+          renderTasks();
+        } catch (error) {
+          taskList.replaceChildren();
+          taskList.setAttribute("aria-busy", "false");
+          taskCount.textContent = "Tasks unavailable";
+          showError(`Could not load tasks: ${error.message}`);
+
+          const emptyState = document.createElement("li");
+          emptyState.className = "empty-state";
+          emptyState.textContent = "Your tasks could not be loaded.";
+          taskList.append(emptyState);
+        }
+      }
+
+      initialize();
+    </script>
+  </body>
+</html>
