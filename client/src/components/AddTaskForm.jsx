@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTasks } from "../context/TaskContext.jsx";
 
 const emptyForm = {
   title: "",
@@ -6,14 +7,17 @@ const emptyForm = {
   priority: "Medium",
 };
 
-function AddTaskForm({ onAddTask }) {
+function AddTaskForm() {
+  const { addTask } = useTasks();
   const [formData, setFormData] = useState(emptyForm);
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState("");
 
   function handleChange(event) {
     const { name, value } = event.target;
     setFormData((currentData) => ({ ...currentData, [name]: value }));
     setErrors((currentErrors) => ({ ...currentErrors, [name]: "" }));
+    setSubmitError("");
   }
 
   function validateForm() {
@@ -35,19 +39,23 @@ function AddTaskForm({ onAddTask }) {
     return Object.keys(nextErrors).length === 0;
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     if (!validateForm()) {
       return;
     }
 
-    onAddTask({
-      ...formData,
-      title: formData.title.trim(),
-      subject: formData.subject.trim(),
-    });
-    setFormData(emptyForm);
-    setErrors({});
+    try {
+      await addTask({
+        ...formData,
+        title: formData.title.trim(),
+        subject: formData.subject.trim(),
+      });
+      setFormData(emptyForm);
+      setErrors({});
+    } catch (error) {
+      setSubmitError(error.message);
+    }
   }
 
   return (
@@ -114,6 +122,11 @@ function AddTaskForm({ onAddTask }) {
             <option>High</option>
           </select>
         </label>
+        {submitError && (
+          <p className="form-message" role="alert">
+            {submitError}
+          </p>
+        )}
         <button className="primary-button add-task-button" type="submit">
           Add task <span aria-hidden="true">+</span>
         </button>

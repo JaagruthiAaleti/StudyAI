@@ -1,12 +1,17 @@
 import { useEffect, useState } from "react";
+import { useTasks } from "../context/TaskContext.jsx";
 
-function SearchBar({ onSearch }) {
-  const [query, setQuery] = useState("");
+function SearchBar() {
+  const { searchQuery, setSearchQuery } = useTasks();
+  const [query, setQuery] = useState(searchQuery);
 
   useEffect(() => {
-    const timeoutId = window.setTimeout(() => onSearch(query.trim()), 250);
+    const timeoutId = window.setTimeout(
+      () => setSearchQuery(query.trim()),
+      250,
+    );
     return () => window.clearTimeout(timeoutId);
-  }, [onSearch, query]);
+  }, [query, setSearchQuery]);
 
   return (
     <label className="search-control" htmlFor="task-search">

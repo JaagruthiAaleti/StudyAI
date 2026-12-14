@@ -1,6 +1,10 @@
+import { useTasks } from "../context/TaskContext.jsx";
+
 const filters = ["All", "Pending", "In-Progress", "Completed"];
 
-function FilterTabs({ activeFilter, onChange }) {
+function FilterTabs() {
+  const { activeFilter, setActiveFilter } = useTasks();
+
   return (
     <div className="filter-tabs" role="group" aria-label="Filter tasks by status">
       {filters.map((filter) => (
@@ -9,7 +13,7 @@ function FilterTabs({ activeFilter, onChange }) {
           className={`filter-tab${activeFilter === filter ? " active" : ""}`}
           type="button"
           aria-pressed={activeFilter === filter}
-          onClick={() => onChange(filter)}
+          onClick={() => setActiveFilter(filter)}
         >
           {filter}
         </button>

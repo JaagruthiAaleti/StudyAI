@@ -1,6 +1,11 @@
+import { useTasks } from "../context/TaskContext.jsx";
+import EmptyState from "./EmptyState.jsx";
 import TaskCard from "./TaskCard.jsx";
 
-function TaskList({ tasks, onUpdateTask, isFiltered }) {
+function TaskList() {
+  const { filteredTasks: tasks, searchQuery, activeFilter } = useTasks();
+  const isFiltered = searchQuery !== "" || activeFilter !== "All";
+
   return (
     <section className="task-section" id="tasks" aria-labelledby="tasks-title">
       <div className="section-heading">
@@ -15,15 +20,18 @@ function TaskList({ tasks, onUpdateTask, isFiltered }) {
       {tasks.length > 0 ? (
         <ul className="task-list">
           {tasks.map((task) => (
-            <TaskCard key={task.id} task={task} onUpdateTask={onUpdateTask} />
+            <TaskCard key={task.id} task={task} />
           ))}
         </ul>
       ) : (
-        <p className="empty-state">
-          {isFiltered
-            ? "No tasks match your search or filter."
-            : "No tasks yet. Add one above to get started."}
-        </p>
+        <EmptyState
+          title={isFiltered ? "No matching tasks" : "No tasks yet"}
+          message={
+            isFiltered
+              ? "Try changing the search or status filter."
+              : "Add a task above to get started."
+          }
+        />
       )}
     </section>
   );

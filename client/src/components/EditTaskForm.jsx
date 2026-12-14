@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { useTasks } from "../context/TaskContext.jsx";
 
-function EditTaskForm({ task, onSave, onCancel }) {
+function EditTaskForm({ task, onCancel }) {
+  const { updateTask } = useTasks();
   const [formData, setFormData] = useState({
     title: task.title,
     subject: task.subject,
@@ -8,14 +10,16 @@ function EditTaskForm({ task, onSave, onCancel }) {
     status: task.status,
   });
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState("");
 
   function handleChange(event) {
     const { name, value } = event.target;
     setFormData((currentData) => ({ ...currentData, [name]: value }));
     setErrors((currentErrors) => ({ ...currentErrors, [name]: "" }));
+    setSubmitError("");
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const nextErrors = {};
     const title = formData.title.trim();
@@ -35,7 +39,12 @@ function EditTaskForm({ task, onSave, onCancel }) {
       return;
     }
 
-    onSave({ ...task, ...formData, title, subject });
+    try {
+      await updateTask({ ...task, ...formData, title, subject });
+      onCancel();
+    } catch (error) {
+      setSubmitError(error.message);
+    }
   }
 
   return (
@@ -119,6 +128,11 @@ function EditTaskForm({ task, onSave, onCancel }) {
           Cancel
         </button>
       </div>
+      {submitError && (
+        <p className="form-message" role="alert">
+          {submitError}
+        </p>
+      )}
     </form>
   );
 }
