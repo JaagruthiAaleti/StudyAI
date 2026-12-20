@@ -1,15 +1,20 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import Header from "../components/Header.jsx";
+import LoadingSpinner from "../components/LoadingSpinner.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
 function Login() {
-  const { user, login } = useAuth();
+  const { user, loading, login } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+
+  if (loading) {
+    return <LoadingSpinner label="Checking your session..." />;
+  }
 
   if (user) {
     return <Navigate to="/dashboard" replace />;
@@ -69,10 +74,6 @@ function Login() {
           </form>
           <p className="auth-switch">
             New to StudyAI? <Link to="/register">Create an account</Link>
-          </p>
-          <p className="demo-auth-notice">
-            Demo sign-in is stored in this browser only. Connect an auth service
-            before using this flow in production.
           </p>
         </section>
       </main>

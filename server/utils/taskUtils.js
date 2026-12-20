@@ -92,7 +92,7 @@ function formatTaskForDisplay(task) {
     details.push(`Due: ${formattedDueDate}`);
   }
   if (task.subject) {
-    details.push(`Subject: ${task.subject}`);
+    details.push(`Subject: ${task.subject.name || task.subject}`);
   }
 
   const identifier = task.id != null ? `[${task.id}] ` : "";

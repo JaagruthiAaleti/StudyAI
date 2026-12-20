@@ -42,7 +42,7 @@ function TaskCard({ task }) {
             {task.title}
           </Link>
         </h3>
-        <p>{task.subject}</p>
+        <p>{task.subject?.name || task.subject}</p>
       </div>
       <div className="task-badges">
         <span className={`priority-badge priority-${priorityClass}`}>
