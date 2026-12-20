@@ -1,36 +1,49 @@
-function normalizeEmail(email) {
-  const normalizedEmail = email.trim().toLowerCase();
-  if (!normalizedEmail) {
-    throw new Error("Email is required.");
+import { apiClient } from "./api.js";
+
+const TOKEN_STORAGE_KEY = "authToken";
+
+function storeToken(token) {
+  try {
+    window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
+  } catch (error) {
+    throw new Error("Unable to save the authentication token.", {
+      cause: error,
+    });
   }
-  return normalizedEmail;
 }
 
-function createUser({ email, name }) {
-  const normalizedEmail = normalizeEmail(email);
-  return {
-    email: normalizedEmail,
-    name: name?.trim() || normalizedEmail.split("@")[0],
-  };
+function clearToken() {
+  try {
+    window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch (error) {
+    throw new Error("Unable to clear the authentication token.", {
+      cause: error,
+    });
+  }
 }
 
-export async function login({ email, password }) {
-  if (!password) {
-    throw new Error("Password is required.");
-  }
-  return createUser({ email });
+async function authenticate(endpoint, credentials) {
+  const { token, user } = await apiClient(`/auth/${endpoint}`, {
+    method: "POST",
+    body: credentials,
+  });
+  storeToken(token);
+  return user;
 }
 
-export async function register({ name, email, password }) {
-  if (!name?.trim()) {
-    throw new Error("Name is required.");
-  }
-  if (password.length < 8) {
-    throw new Error("Password must be at least 8 characters.");
-  }
-  return createUser({ email, name });
+export async function login(credentials) {
+  return authenticate("login", credentials);
+}
+
+export async function register(credentials) {
+  return authenticate("register", credentials);
+}
+
+export async function getMe() {
+  const { user } = await apiClient("/auth/me");
+  return user;
 }
 
 export async function logout() {
-  return null;
+  clearToken();
 }
