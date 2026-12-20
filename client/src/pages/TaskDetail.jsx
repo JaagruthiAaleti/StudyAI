@@ -39,7 +39,9 @@ function TaskDetail() {
           <ErrorMessage message={error.message} onRetry={refetch} />
         ) : task ? (
           <>
-            <p className="task-detail-subject">{task.subject}</p>
+            <p className="task-detail-subject">
+              {task.subject?.name || task.subject}
+            </p>
             <ul className="task-list task-detail-list">
               <TaskCard task={task} />
             </ul>

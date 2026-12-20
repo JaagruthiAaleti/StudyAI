@@ -5,7 +5,7 @@ function EditTaskForm({ task, onCancel }) {
   const { updateTask } = useTasks();
   const [formData, setFormData] = useState({
     title: task.title,
-    subject: task.subject,
+    subject: task.subject?.name || task.subject || "",
     priority: task.priority,
     status: task.status,
   });

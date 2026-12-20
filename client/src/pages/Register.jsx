@@ -1,16 +1,21 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import Header from "../components/Header.jsx";
+import LoadingSpinner from "../components/LoadingSpinner.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
 function Register() {
-  const { user, register: createAccount } = useAuth();
+  const { user, loading, register: createAccount } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+
+  if (loading) {
+    return <LoadingSpinner label="Checking your session..." />;
+  }
 
   if (user) {
     return <Navigate to="/dashboard" replace />;
@@ -101,10 +106,6 @@ function Register() {
           </form>
           <p className="auth-switch">
             Already registered? <Link to="/login">Log in</Link>
-          </p>
-          <p className="demo-auth-notice">
-            Demo account data is stored in this browser only. Connect an auth
-            service before using this flow in production.
           </p>
         </section>
       </main>

@@ -1,9 +1,14 @@
 import { Navigate, useLocation } from "react-router-dom";
+import LoadingSpinner from "./LoadingSpinner.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
 function ProtectedRoute({ children }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const location = useLocation();
+
+  if (loading) {
+    return <LoadingSpinner label="Checking your session..." />;
+  }
 
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location }} />;
